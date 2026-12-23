@@ -1019,5 +1019,45 @@ new MutationObserver(draw).observe(dl,{childList:true,characterData:true,subtree
 $('#gLang').addEventListener('change',draw);draw();
 })();
 </script>
+<style>
+#gping{margin:28px 0 0;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+#gping .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+#gping .r{padding:16px;border:1px solid var(--line);border-radius:16px;text-align:center;--c:var(--mut)}
+#gping .r b{display:block;font:italic 700 34px "Chakra Petch",sans-serif;color:var(--c)}
+#gping .r small{color:var(--c);font-weight:700;display:block;min-height:20px}
+#gping p{color:var(--mut);font-size:13px}
+</style>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const R=[['https://ps.kz/favicon.ico','🇰🇿'],['https://ya.ru/favicon.ico','🇷🇺'],['https://storage.europe-central2.rep.googleapis.com/','🇵🇱'],['https://dynamodb.eu-north-1.amazonaws.com/ping','🇸🇪'],['https://dynamodb.eu-central-1.amazonaws.com/ping','🇩🇪']];
+const T={
+ru:{h:'🎮 Пинг для игр',b:'Проверить регионы',w:'Измеряем…',n:['Казахстан','Москва','Варшава','Стокгольм','Франкфурт'],q:['Отлично','Хорошо','Терпимо','Будут лаги','Нет ответа'],best:'Лучший регион для вас: ',note:'Это время ответа сайтов и облачных серверов (ps.kz, ya.ru, Google, Amazon), а не самих игровых серверов. Пинг в игре может отличаться.'},
+kk:{h:'🎮 Ойынға арналған пинг',b:'Аймақтарды тексеру',w:'Өлшеп жатырмыз…',n:['Қазақстан','Мәскеу','Варшава','Стокгольм','Франкфурт'],q:['Өте жақсы','Жақсы','Шыдауға болады','Кідіріс болады','Жауап жоқ'],best:'Сізге ең қолайлы аймақ: ',note:'Бұл ойын серверлерінің емес, сайттар мен бұлттық серверлердің (ps.kz, ya.ru, Google, Amazon) жауап уақыты. Ойындағы пинг басқаша болуы мүмкін.'},
+en:{h:'🎮 Gaming ping',b:'Check regions',w:'Measuring…',n:['Kazakhstan','Moscow','Warsaw','Stockholm','Frankfurt'],q:['Excellent','Good','Playable','Expect lag','No response'],best:'Best region for you: ',note:'This is the response time of websites and cloud servers (ps.kz, ya.ru, Google, Amazon), not of the game servers. In-game ping may differ.'}};
+const res=[];let busy=false;
+const box=document.createElement('section');box.id='gping';$('#reviews').before(box);
+function draw(){
+ const t=T[$('#gLang').value]||T.ru,ok=res.filter(x=>x>0),best=ok.length?res.indexOf(Math.min(...ok)):-1;
+ box.innerHTML='<h2>'+t.h+'</h2><div class="grid4">'+R.map((r,i)=>{const v=res[i];let k=-1,c='var(--mut)';
+  if(v!==undefined){k=v<0?4:v<60?0:v<100?1:v<150?2:3;c=['var(--ok)','var(--cy)','var(--or)','var(--err)','var(--mut)'][k]}
+  return '<div class="r" style="--c:'+c+'">'+r[1]+' '+t.n[i]+'<b>'+(v>0?v+' ms':'—')+'</b><small>'+(k<0?'':t.q[k])+'</small></div>'}).join('')+
+  '</div><button type="button" class="btn"'+(busy?' disabled':'')+'>'+(busy?t.w:t.b)+'</button>'+(!busy&&best>=0?'<p><b>'+t.best+t.n[best]+'</b></p>':'')+'<p>'+t.note+'</p>';
+ box.querySelector('button').onclick=run;
+}
+async function hit(u){const c=new AbortController(),id=setTimeout(()=>c.abort(),3000),a=performance.now();
+ try{await fetch(u+'?'+Math.random(),{mode:'no-cors',cache:'no-store',signal:c.signal});return performance.now()-a}finally{clearTimeout(id)}}
+async function run(){
+ busy=true;res.length=0;draw();
+ for(let i=0;i<R.length;i++){
+  const u=R[i][0];
+  try{await hit(u);const a=[];for(let n=0;n<5;n++)a.push(await hit(u));a.sort((x,y)=>x-y);res[i]=Math.max(1,Math.round(a[2]))}catch{res[i]=-1}
+  draw();
+ }
+ busy=false;draw();
+}
+$('#gLang').addEventListener('change',draw);draw();
+})();
+</script>
 </body>
 </html>
